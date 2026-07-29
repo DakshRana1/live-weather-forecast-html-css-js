@@ -1,103 +1,104 @@
-Live Weather Forecast Web Application
+🌦️ Live Weather Forecast Web Application
+A modern, responsive, and interactive weather application that provides real-time weather updates, hourly forecasts, 7-day forecasts, air quality information, weather animations, and an AI-powered weather assistant.
 
-A modern and responsive Live Weather Forecast Web Application that provides real-time weather information, hourly and 7-day forecasts, air quality details, weather animations, and an AI-powered weather assistant. The application features a clean glassmorphism UI with support for both light and dark themes. It is built using HTML, CSS, and JavaScript with weather data fetched from external APIs.
+🚀 Live Demo
+🔗 live-weather-forecast-daksh.vercel.app
 
-🌦️ Features
-🌍 Live weather information for any city
-📍 Search and save multiple cities
+📸 Screenshots
+
+Home	Forecast	Air Quality	AI Assistant
+Home	Forecast	AQI	AI
+✨ Features
+🌍 Real-time weather updates
+🔍 Search weather by city
+📍 Save favourite cities
 🌡️ Current temperature and weather conditions
 📅 7-Day weather forecast
-⏰ Hourly weather forecast
-🌬️ Wind speed and direction
-💧 Humidity and pressure details
-🌅 Sunrise and sunset information
+⏰ 24-Hour weather forecast
+🌅 Sunrise & Sunset information
+💨 Wind Speed & Direction
+💧 Humidity
 🌫️ Air Quality Index (AQI)
 ☀️ UV Index
-👀 Visibility information
-🤖 AI Weather Chatbot
-🌙 Light & Dark Theme
-🎨 Animated weather effects (Rain, Snow, Fog, Clouds, Sunshine)
+👀 Visibility
+🌙 Dark & Light Mode
+🤖 AI Weather Assistant
+🎨 Beautiful Glassmorphism UI
 📱 Fully Responsive Design
-🛠️ Technologies Used
+🛠️ Built With
 HTML5
 CSS3
 JavaScript (ES6)
 Tailwind CSS
 Google Fonts
-Material Symbols Icons
-Weather API
-Air Quality API
-📂 Project Structure
+Material Symbols
+Open-Meteo API
+Open-Meteo Air Quality API
+Vercel
+📂 Folder Structure
 Live-Weather-App/
-│── index.html
-│── styles.css
-│── script.js
-│── README.md
-🚀 Installation
+│
+├── index.html
+├── styles.css
+├── script.js
+├── README.md
+└── screenshots/
+⚙️ Installation
 Clone the repository
-git clone https://github.com/your-username/live-weather-app.git
-Open the project folder
+
+git clone https://github.com/yourusername/live-weather-app.git
+Go into the project
+
 cd live-weather-app
-Open index.html in your browser.
+Run the project
 
-Or deploy directly using Vercel.
+Simply open index.html in your browser.
 
-⚙️ Configuration
+🚀 Deploy on Vercel
+Push your project to GitHub.
+Import the repository into Vercel.
+Click Deploy.
+Your weather app will be live in seconds.
+📊 APIs Used
+🌤️ Open-Meteo Weather API
+https://open-meteo.com/
 
-Create a JavaScript configuration or use environment variables (recommended for deployment).
+🌫️ Open-Meteo Air Quality API
+https://open-meteo.com/en/docs/air-quality-api
 
-Example:
-
-const API_KEY = "YOUR_API_KEY";
-
-Do not upload API keys or service account credentials to GitHub. Store secrets securely using Vercel Environment Variables.
-
-📷 Application Screens
-Home Dashboard
-Hourly Forecast
-7-Day Forecast
-Air Quality Dashboard
-City Search
-AI Weather Assistant
-✨ UI Highlights
-Glassmorphism Design
-Dynamic Backgrounds
-Weather Particle Animations
-Interactive Charts
-Smooth Page Transitions
-Responsive Layout
-Modern Typography
-📌 Future Improvements
-Weather Alerts
-Radar Maps
-GPS Auto Location
-Multi-language Support
-Weather Widgets
-Offline Mode
-Push Notifications
+🎯 Future Improvements
+Weather alerts
+Interactive weather maps
+GPS location support
+Multi-language support
+Weather widgets
+Push notifications
 🤝 Contributing
-
-Contributions are welcome.
+Contributions are welcome!
 
 Fork the repository
-Create a new branch
+Create a feature branch
 git checkout -b feature-name
-Commit changes
+Commit your changes
 git commit -m "Added new feature"
-Push to GitHub
+Push the branch
 git push origin feature-name
-Open a Pull Request.
+Open a Pull Request
 📄 License
-
 This project is licensed under the MIT License.
 
 👨‍💻 Author
-
 Daksh Rana
 
-MCA Student
-Web Developer
-Weather Application Project
-⭐ Support
+🎓 MCA Student
 
-If you found this project useful, consider giving it a ⭐ on GitHub.
+💻 Frontend Developer
+
+🌦️ Weather Application Developer
+
+GitHub: https://github.com/DakshRana1
+
+⭐ Show your support
+If you like this project, give it a ⭐ on GitHub.
+
+Happy Coding! 🚀

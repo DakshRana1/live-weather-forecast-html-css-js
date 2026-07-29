@@ -6,17 +6,10 @@ A modern, responsive, and interactive weather application that provides real-tim
 
 ## 🚀 Live Demo
 
-🔗 live-weather-forecast-daksh.vercel.app
+🔗 [live-weather-forecast-daksh.vercel.app](https://live-weather-forecast-daksh.vercel.app)
 
 ---
 
-## 📸 Screenshots
-
-> Add screenshots of your application here.
-
-| Home | Forecast | Air Quality | AI Assistant |
-|------|----------|-------------|--------------|
-| ![Home](screenshots/home.png) | ![Forecast](screenshots/forecast.png) | ![AQI](screenshots/aqi.png) | ![AI](screenshots/chat.png) |
 
 ---
 
@@ -160,8 +153,6 @@ This project is licensed under the MIT License.
 
 🎓 MCA Student
 
-💻 Frontend Developer
-
 🌦️ Weather Application Developer
 
 GitHub: https://github.com/DakshRana1
@@ -171,5 +162,3 @@ GitHub: https://github.com/DakshRana1
 ## ⭐ Show your support
 
 If you like this project, give it a ⭐ on GitHub.
-
-Happy Coding! 🚀

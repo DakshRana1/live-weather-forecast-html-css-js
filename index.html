@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Luminous Clarity - Live Weather Tracker</title>
+    
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: 'var(--color-primary)',
+                        secondary: 'var(--color-secondary)',
+                        background: 'var(--bg-background)',
+                        surface: 'var(--color-surface)',
+                        'on-surface': 'var(--text-on-surface)',
+                        'on-surface-variant': 'var(--text-on-surface-variant)',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Premium Google Fonts and Material Symbols Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;500;600;700;800&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    
+    <!-- Custom Style Sheet link -->
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-background text-on-surface min-h-screen font-body-md overflow-x-hidden select-none relative pb-28">
+
+    <!-- Sky Gradient Layer behind everything -->
+    <div id="bg-sky-gradient" class="fixed inset-0 z-0 transition-all duration-1000 ease-in-out" style="background: linear-gradient(to bottom, #111827, #030712);"></div>
+    
+    <!-- Interactive Weather Particles Canvas -->
+    <canvas id="weather-canvas" class="fixed inset-0 pointer-events-none z-10"></canvas>
+    
+    <!-- General Wrapper for Relative Elements -->
+    <div class="relative z-20 min-h-screen flex flex-col">
+        
+        <!-- Header -->
+        <header class="flex justify-between items-center w-full px-container-padding py-3.5 sticky top-0 z-40 bg-white/5 dark:bg-surface/5 backdrop-blur-xl border-b border-white/5 shadow-sm transition-all duration-300">
+            <div class="flex items-center gap-1.5 cursor-pointer group" onclick="switchScreen('cities')">
+                <span class="material-symbols-outlined text-primary dark:text-primary-fixed group-hover:scale-110 transition-transform">location_on</span>
+                <h1 class="font-semibold text-base md:text-lg text-on-surface" id="current-city-name">Loading...</h1>
+                <span class="material-symbols-outlined text-xs text-on-surface-variant">expand_more</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button id="theme-toggle-btn" class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-white/10 dark:hover:bg-white/5 active:scale-90 transition-all duration-200" aria-label="Toggle dark mode">
+                    <span class="material-symbols-outlined text-on-surface-variant" id="theme-icon">dark_mode</span>
+                </button>
+                <button class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-white/10 dark:hover:bg-white/5 active:scale-90 transition-all duration-200" onclick="focusSearch()" aria-label="Search cities">
+                    <span class="material-symbols-outlined text-on-surface-variant">search</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Screen Containers -->
+        <main class="px-container-padding pt-4 pb-20 max-w-lg mx-auto w-full flex-grow">
+            
+            <!-- LOADING SKELETON SCREEN -->
+            <div id="loading-skeleton" class="space-y-4">
+                <!-- Hero Card Skeleton -->
+                <div class="glass-card rounded-3xl p-6 h-56 skeleton-shimmer flex flex-col justify-between">
+                    <div class="h-4 w-24 bg-white/10 rounded"></div>
+                    <div class="flex flex-col items-center gap-3">
+                        <div class="h-16 w-32 bg-white/10 rounded-xl"></div>
+                        <div class="h-4 w-20 bg-white/10 rounded"></div>
+                    </div>
+                    <div class="h-4 w-40 bg-white/10 rounded self-center"></div>
+                </div>
+                <!-- Chart Skeleton -->
+                <div class="glass-card rounded-3xl p-5 h-44 skeleton-shimmer">
+                    <div class="h-4 w-28 bg-white/10 rounded mb-4"></div>
+                    <div class="h-24 w-full bg-white/10 rounded-xl"></div>
+                </div>
+                <!-- Metrics Grid Skeletons -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="glass-card rounded-2xl p-4 h-28 skeleton-shimmer"></div>
+                    <div class="glass-card rounded-2xl p-4 h-28 skeleton-shimmer"></div>
+                    <div class="glass-card rounded-2xl p-4 col-span-2 h-32 skeleton-shimmer"></div>
+                </div>
+            </div>
+
+            <!-- TABS views -->
+            
+            <!-- SCREEN 1: WEATHER (HOME) -->
+            <div id="screen-weather" class="screen-view hidden opacity-0 transform translate-y-4 space-y-4">
+                
+                <!-- Today Hero Card -->
+                <section>
+                    <div class="glass-card rounded-3xl p-5 text-center relative overflow-hidden">
+                        <p class="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant mb-1" id="current-date-label">Today, Oct 24</p>
+                        <div class="flex flex-col items-center">
+                            <span class="font-display-temp text-display-temp text-on-surface tracking-tighter" id="current-temp-label">--°C</span>
+                            <div class="flex items-center gap-1.5 -mt-1.5">
+                                <span class="material-symbols-outlined text-secondary text-2xl" id="current-weather-icon" style="font-variation-settings: 'FILL' 1;">foggy</span>
+                                <span class="font-bold text-base md:text-lg" id="current-weather-name">Hazy</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-center gap-6 mt-4 text-sm">
+                            <div class="flex items-center gap-0.5">
+                                <span class="material-symbols-outlined text-xs text-on-surface-variant">arrow_upward</span>
+                                <span class="font-medium" id="current-max-temp">--°C</span>
+                            </div>
+                            <div class="flex items-center gap-0.5">
+                                <span class="material-symbols-outlined text-xs text-on-surface-variant">arrow_downward</span>
+                                <span class="font-medium" id="current-min-temp">--°C</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Hourly Forecast Custom SVG Chart -->
+                <section class="space-y-2">
+                    <h3 class="font-semibold text-xs uppercase tracking-wider text-on-surface-variant px-1">Hourly Details</h3>
+                    <div class="glass-card rounded-3xl p-4 overflow-hidden relative">
+                        <div class="overflow-x-auto hide-scrollbar cursor-grab active:cursor-grabbing select-none" id="hourly-chart-scroll-container">
+                            <svg id="hourly-chart-svg" height="150" width="1440" class="w-[1440px] block overflow-visible"></svg>
+                        </div>
+                        <div class="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white/10 dark:bg-white/5 flex items-center justify-center pointer-events-none opacity-40 sm:hidden">
+                            <span class="material-symbols-outlined text-xs">arrow_forward</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Asymmetrical Metric Details Grid -->
+                <section class="grid grid-cols-2 gap-3">
+                    
+                    <!-- Air Quality Summary Shortcut -->
+                    <div class="glass-card glass-card-interactive rounded-2xl p-4 flex flex-col justify-between" onclick="switchScreen('health')">
+                        <div class="flex items-center gap-1.5 mb-2">
+                            <span class="material-symbols-outlined text-primary text-base">air</span>
+                            <h4 class="font-label-sm text-[10px] uppercase text-on-surface-variant tracking-wider">Air Quality</h4>
+                        </div>
+                        <div class="mt-1">
+                            <p class="font-bold text-2xl leading-none" id="home-aqi-value">--</p>
+                            <span class="text-[9px] px-2 py-0.5 rounded-full inline-block mt-2 font-bold uppercase tracking-wider text-white bg-green-500 shadow-sm" id="home-aqi-badge">Good</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Wind Compass Card -->
+                    <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+                        <div class="flex items-center gap-1.5 mb-2">
+                            <span class="material-symbols-outlined text-primary text-base">navigation</span>
+                            <h4 class="font-label-sm text-[10px] uppercase text-on-surface-variant tracking-wider">Wind</h4>
+                        </div>
+                        <div class="flex items-center gap-2 mt-1">
+                            <div class="w-9 h-9 rounded-full border border-white/20 dark:border-white/5 flex items-center justify-center bg-white/5 flex-shrink-0">
+                                <span class="material-symbols-outlined text-lg text-primary transition-transform duration-500" id="wind-arrow" style="font-variation-settings: 'FILL' 1;">navigation</span>
+                            </div>
+                            <div>
+                                <p class="font-bold text-sm leading-tight" id="wind-speed-text">-- km/h</p>
+                                <p class="text-[10px] text-on-surface-variant" id="wind-dir-text">--</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Sunrise/Sunset SVG Arc (Full-width grid element) -->
+                    <div class="glass-card rounded-2xl p-4 col-span-2 flex flex-col items-center">
+                        <div class="w-full flex items-center gap-1.5 mb-1 justify-start">
+                            <span class="material-symbols-outlined text-primary text-base">wb_twilight</span>
+                            <h4 class="font-label-sm text-[10px] uppercase text-on-surface-variant tracking-wider">Sunrise & Sunset</h4>
+                        </div>
+                        <div class="w-full max-w-[280px] h-[65px] relative mt-2">
+                            <svg viewBox="0 0 100 50" class="w-full h-full overflow-visible">
+                                <path d="M 10 45 A 40 40 0 0 1 90 45" fill="none" stroke="currentColor" stroke-dasharray="3 3" stroke-width="1.5" class="text-white/20 dark:text-white/10" />
+                                <circle id="sun-position-dot" cx="10" cy="45" r="4.5" fill="#f59e0b" class="transition-transform-slow" />
+                                <line x1="5" y1="45" x2="95" y2="45" stroke="currentColor" stroke-width="1" class="text-white/10" />
+                            </svg>
+                            <div class="absolute bottom-0 left-0 text-[10px] text-on-surface-variant font-semibold" id="sunrise-time-label">--:--</div>
+                            <div class="absolute bottom-0 right-0 text-[10px] text-on-surface-variant font-semibold" id="sunset-time-label">--:--</div>
+                        </div>
+                        <p class="text-xs text-on-surface-variant mt-2 font-medium" id="daylight-remaining-text">--</p>
+                    </div>
+
+                    <!-- Feels Like Card -->
+                    <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+                        <div class="flex items-center gap-1.5 mb-2">
+                            <span class="material-symbols-outlined text-primary text-base">thermostat</span>
+                            <h4 class="font-label-sm text-[10px] uppercase text-on-surface-variant tracking-wider">Feels Like</h4>
+                        </div>
+                        <div>
+                            <p class="font-bold text-2xl" id="feels-like-temp">--°C</p>
+                            <p class="text-[10px] text-on-surface-variant mt-1 leading-normal" id="feels-like-text">--</p>
+                        </div>
+                        <div class="relative w-full h-1.5 bg-white/10 dark:bg-white/5 rounded-full overflow-hidden mt-2">
+                            <div id="feels-like-bar-indicator" class="absolute top-0 w-2 h-full bg-primary rounded-full transition-all duration-500" style="left: 50%;"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Humidity Card (With animated SVG Droplet fill) -->
+                    <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+                        <div class="flex items-center gap-1.5 mb-2">
+                            <span class="material-symbols-outlined text-primary text-base">water_drop</span>
+                            <h4 class="font-label-sm text-[10px] uppercase text-on-surface-variant tracking-wider">Humidity</h4>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="font-bold text-2xl" id="humidity-value">--%</p>
+                                <p class="text-[10px] text-on-surface-variant mt-1" id="humidity-dewpoint">Dew point: --°</p>
+                            </div>
+                            <!-- Droplet animation shape -->
+                            <svg viewBox="0 0 30 40" class="w-8 h-8 text-primary flex-shrink-0">
+                                <defs>
+                                    <clipPath id="droplet-clip">
+                                        <path d="M15 3 C15 3 27 18 27 26 C27 32.6 21.6 38 15 38 C8.4 38 3 32.6 3 26 C3 18 15 3 15 3 Z" />
+                                    </clipPath>
+                                </defs>
+                                <path d="M15 3 C15 3 27 18 27 26 C27 32.6 21.6 38 15 38 C8.4 38 3 32.6 3 26 C3 18 15 3 15 3 Z" fill="none" stroke="currentColor" stroke-width="1.5" class="text-primary/20" />
+                                <g clip-path="url(#droplet-clip)">
+                                    <rect id="humidity-droplet-fill" x="0" y="40" width="30" height="40" fill="currentColor" class="text-primary transition-all duration-1000" />
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Pressure Card -->
+                    <div class="glass-card rounded-2xl p-4 flex flex-col justify-between col-span-2">
+                        <div class="flex items-center gap-1.5 mb-2">
+                            <span class="material-symbols-outlined text-primary text-base">compress</span>
+                            <h4 class="font-label-sm text-[10px] uppercase text-on-surface-variant tracking-wider">Pressure</h4>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="font-bold text-lg leading-none" id="pressure-value">-- hPa</p>
+                                <p class="text-xs text-on-surface-variant mt-1.5" id="pressure-status-label">Normal</p>
+                            </div>
+                            <div class="w-1/2 max-w-[130px] flex flex-col">
+                                <div class="relative w-full h-1.5 bg-white/10 dark:bg-white/5 rounded-full overflow-hidden">
+                                    <div id="pressure-indicator-bar" class="absolute h-full bg-gradient-to-r from-tertiary to-primary rounded-full transition-all duration-1000" style="left: 0%; width: 50%;"></div>
+                                </div>
+                                <div class="flex justify-between text-[8px] text-on-surface-variant mt-1.5 uppercase font-bold tracking-wider">
+                                    <span>Low</span>
+                                    <span>High</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- UV Index Card -->
+                    <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+                        <div class="flex items-center gap-1.5 mb-2">
+                            <span class="material-symbols-outlined text-primary text-base">sunny</span>
+                            <h4 class="font-label-sm text-[10px] uppercase text-on-surface-variant tracking-wider">UV Index</h4>
+                        </div>
+                        <div>
+                            <p class="font-bold text-2xl" id="uv-index-value">--</p>
+                            <p class="text-[10px] text-on-surface-variant mt-1 leading-normal" id="uv-index-status">--</p>
+                        </div>
+                        <div class="relative w-full h-1.5 bg-white/10 dark:bg-white/5 rounded-full overflow-hidden mt-2">
+                            <div id="uv-index-bar-indicator" class="absolute top-0 w-2.5 h-full bg-primary rounded-full transition-all duration-500" style="left: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Visibility Card -->
+                    <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+                        <div class="flex items-center gap-1.5 mb-2">
+                            <span class="material-symbols-outlined text-primary text-base">visibility</span>
+                            <h4 class="font-label-sm text-[10px] uppercase text-on-surface-variant tracking-wider">Visibility</h4>
+                        </div>
+                        <div>
+                            <p class="font-bold text-2xl" id="visibility-value">-- km</p>
+                            <p class="text-[10px] text-on-surface-variant mt-1 leading-normal" id="visibility-status">--</p>
+                        </div>
+                        <div class="relative w-full h-1.5 bg-white/10 dark:bg-white/5 rounded-full overflow-hidden mt-2">
+                            <div id="visibility-bar-indicator" class="absolute top-0 w-2.5 h-full bg-primary rounded-full transition-all duration-500" style="left: 100%;"></div>
+                        </div>
+                    </div>
+
+                </section>
+            </div>
+
+            <!-- SCREEN 2: FORECAST (7-DAY LIST) -->
+            <div id="screen-forecast" class="screen-view hidden opacity-0 transform translate-y-4 space-y-3">
+                <div class="flex justify-between items-center px-1">
+                    <h3 class="font-bold text-sm uppercase tracking-wider text-on-surface-variant">7-Day Forecast</h3>
+                    <p class="text-xs text-on-surface-variant" id="forecast-location-name">--</p>
+                </div>
+                <!-- Forecast list container -->
+                <div class="space-y-2.5" id="forecast-list-container">
+                    <!-- Standardized layout cards injected dynamically -->
+                </div>
+            </div>
+
+            <!-- SCREEN 3: HEALTH & AIR QUALITY -->
+            <div id="screen-health" class="screen-view hidden opacity-0 transform translate-y-4 space-y-4">
+                
+                <!-- Main AQI circle gauge card -->
+                <section class="glass-card rounded-3xl p-5 flex flex-col items-center">
+                    <h3 class="font-bold text-xs uppercase tracking-wider text-on-surface-variant w-full mb-3 text-left">Air Quality Index</h3>
+                    <div class="flex items-center justify-center gap-6 w-full py-2">
+                        <!-- Progress Circle Gauge -->
+                        <div class="relative w-28 h-28 flex-shrink-0 flex items-center justify-center">
+                            <svg class="w-full h-full" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="5" class="text-white/10 dark:text-white/5" />
+                                <circle id="aqi-progress-ring" cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89" class="text-primary transition-all duration-1000 origin-center -rotate-90" />
+                            </svg>
+                            <div class="absolute flex flex-col items-center">
+                                <span class="font-bold text-3xl leading-none text-on-surface" id="health-aqi-value">--</span>
+                                <span class="text-[9px] font-bold text-on-surface-variant uppercase tracking-wider mt-1">US AQI</span>
+                            </div>
+                        </div>
+                        <!-- Health Status & Recommendation -->
+                        <div class="flex-grow space-y-1">
+                            <span class="text-xs px-2.5 py-0.5 rounded-full inline-block font-bold uppercase tracking-wider text-white bg-green-500 shadow-sm" id="health-aqi-badge">Good</span>
+                            <p class="font-semibold text-sm leading-tight text-on-surface pt-1" id="health-status-title">Clean Air</p>
+                            <p class="text-xs text-on-surface-variant leading-relaxed" id="health-status-desc">Perfect day for outdoor sports and opening windows.</p>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Detailed Pollutants Grid -->
+                <section class="space-y-3">
+                    <h4 class="font-bold text-xs uppercase tracking-wider text-on-surface-variant px-1">Individual Pollutants</h4>
+                    <div class="grid grid-cols-2 gap-3" id="pollutant-grid-container">
+                        <!-- Pollutant cards with progress scales injected dynamically -->
+                    </div>
+                </section>
+            </div>
+
+            <!-- SCREEN 4: CITIES (SEARCH & SAVED LIST) -->
+            <div id="screen-cities" class="screen-view hidden opacity-0 transform translate-y-4 space-y-4">
+                
+                <!-- Autocomplete Location Search -->
+                <section class="relative">
+                    <div class="flex items-center bg-white/10 dark:bg-white/5 border border-white/15 rounded-full px-4 py-2 inner-glow">
+                        <span class="material-symbols-outlined text-on-surface-variant mr-2">search</span>
+                        <input type="text" id="city-search-input" autocomplete="off" placeholder="Search for location..." class="w-full bg-transparent border-0 p-0 text-sm focus:ring-0 placeholder:text-on-surface-variant/60 text-on-surface" />
+                    </div>
+                    <!-- Results autocomplete dropdown list -->
+                    <div id="search-autocomplete-results" class="hidden absolute left-0 right-0 mt-2 z-50 glass-card rounded-2xl overflow-hidden shadow-2xl">
+                        <!-- Injected search rows -->
+                    </div>
+                </section>
+                
+                <!-- Saved Cities Grid -->
+                <section class="space-y-3">
+                    <h3 class="font-bold text-xs uppercase tracking-wider text-on-surface-variant px-1">Saved Cities</h3>
+                    <div id="saved-cities-list" class="grid grid-cols-1 gap-2.5">
+                        <!-- Injected saved city overview cards -->
+                    </div>
+                </section>
+            </div>
+
+            <!-- SCREEN 5: AI WEATHER CHATBOT -->
+            <div id="screen-chat" class="screen-view hidden opacity-0 transform translate-y-4 flex flex-col h-full" style="min-height: calc(100dvh - 180px);">
+
+                <!-- Chat Header -->
+                <div class="flex items-center gap-3 px-1 mb-4">
+                    <div class="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center flex-shrink-0 shadow-lg">
+                        <span class="material-symbols-outlined text-white text-[18px]" style="font-variation-settings: 'FILL' 1;">smart_toy</span>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sm text-on-surface">Weather AI</h3>
+                        <p class="text-[10px] text-on-surface-variant flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-green-400 inline-block animate-pulse"></span>
+                            Ask anything about weather
+                        </p>
+                    </div>
+                    <button id="chat-clear-btn" class="ml-auto w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center transition-colors" title="Clear chat">
+                        <span class="material-symbols-outlined text-on-surface-variant text-[18px]">delete_sweep</span>
+                    </button>
+                </div>
+
+                <!-- Chat Messages Container -->
+                <div id="chat-messages" class="flex-grow overflow-y-auto space-y-3 pr-1 chat-scroll pb-2" style="max-height: calc(100dvh - 310px); min-height: 200px;">
+                    <!-- Welcome message from AI -->
+                    <div class="chat-bubble-ai flex items-start gap-2.5">
+                        <div class="w-7 h-7 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <span class="material-symbols-outlined text-white text-[14px]" style="font-variation-settings: 'FILL' 1;">smart_toy</span>
+                        </div>
+                        <div class="chat-message-ai glass-card rounded-2xl rounded-tl-sm px-3.5 py-2.5 max-w-[85%]">
+                            <p class="text-sm text-on-surface leading-relaxed">👋 Hello! I'm your AI weather assistant. I have live weather data for your current city. Ask me anything — forecasts, what to wear, travel tips, or weather explanations!</p>
+                            <p class="text-[9px] text-on-surface-variant mt-1.5 text-right" id="chat-welcome-time"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Suggestion Chips -->
+                <div id="chat-chips" class="flex gap-2 mt-3 overflow-x-auto hide-scrollbar pb-1">
+                    <button class="chat-chip flex-shrink-0 text-[10px] px-3 py-1.5 rounded-full glass-card border border-primary/30 text-primary font-semibold hover:bg-primary/10 transition-colors">🌡️ How hot today?</button>
+                    <button class="chat-chip flex-shrink-0 text-[10px] px-3 py-1.5 rounded-full glass-card border border-primary/30 text-primary font-semibold hover:bg-primary/10 transition-colors">☂️ Will it rain?</button>
+                    <button class="chat-chip flex-shrink-0 text-[10px] px-3 py-1.5 rounded-full glass-card border border-primary/30 text-primary font-semibold hover:bg-primary/10 transition-colors">👕 What to wear?</button>
+                    <button class="chat-chip flex-shrink-0 text-[10px] px-3 py-1.5 rounded-full glass-card border border-primary/30 text-primary font-semibold hover:bg-primary/10 transition-colors">🌬️ Wind conditions?</button>
+                    <button class="chat-chip flex-shrink-0 text-[10px] px-3 py-1.5 rounded-full glass-card border border-primary/30 text-primary font-semibold hover:bg-primary/10 transition-colors">🌅 Sunrise & Sunset?</button>
+                </div>
+
+                <!-- Chat Input Box -->
+                <div class="mt-3 flex items-center gap-2 glass-card rounded-2xl px-3 py-2 border border-white/15">
+                    <input type="text" id="chat-input" placeholder="Ask about the weather..." autocomplete="off"
+                        class="flex-grow bg-transparent border-0 p-0 text-sm focus:ring-0 placeholder:text-on-surface-variant/50 text-on-surface" />
+                    <button id="chat-send-btn" class="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center flex-shrink-0 shadow-md hover:scale-105 active:scale-95 transition-transform disabled:opacity-40" aria-label="Send message">
+                        <span class="material-symbols-outlined text-white text-[16px]" style="font-variation-settings: 'FILL' 1;">send</span>
+                    </button>
+                </div>
+
+            </div>
+
+        </main>
+
+        <!-- Bottom Navigation Bar (Floating Dock style) -->
+        <nav class="fixed bottom-4 left-4 right-4 max-w-sm mx-auto flex justify-around items-center px-1.5 py-2.5 bg-white/15 dark:bg-surface/15 backdrop-blur-2xl border border-white/10 dark:border-white/5 rounded-3xl shadow-2xl z-50">
+            <!-- Smooth Sliding Active Indicator Capsule -->
+            <div id="nav-indicator" class="absolute top-1.5 bottom-1.5 rounded-2xl bg-white/35 dark:bg-white/10 border border-white/20 dark:border-white/5 transition-all duration-300 ease-out pointer-events-none z-0"></div>
+            
+            <button class="nav-btn flex flex-col items-center justify-center flex-grow py-1 text-on-surface/75 hover:text-on-surface transition-all duration-200 z-10" data-screen="weather" aria-label="Home weather">
+                <span class="material-symbols-outlined text-[22px] transition-transform duration-300">home</span>
+                <span class="font-label-sm text-[9px] uppercase tracking-wider font-semibold mt-0.5">Home</span>
+            </button>
+            <button class="nav-btn flex flex-col items-center justify-center flex-grow py-1 text-on-surface/75 hover:text-on-surface transition-all duration-200 z-10" data-screen="forecast" aria-label="Forecast 7-day">
+                <span class="material-symbols-outlined text-[22px] transition-transform duration-300">calendar_month</span>
+                <span class="font-label-sm text-[9px] uppercase tracking-wider font-semibold mt-0.5">Forecast</span>
+            </button>
+            <button class="nav-btn flex flex-col items-center justify-center flex-grow py-1 text-on-surface/75 hover:text-on-surface transition-all duration-200 z-10" data-screen="health" aria-label="Air quality health">
+                <span class="material-symbols-outlined text-[22px] transition-transform duration-300">air</span>
+                <span class="font-label-sm text-[9px] uppercase tracking-wider font-semibold mt-0.5">Health</span>
+            </button>
+            <button class="nav-btn flex flex-col items-center justify-center flex-grow py-1 text-on-surface/75 hover:text-on-surface transition-all duration-200 z-10" data-screen="cities" aria-label="City search">
+                <span class="material-symbols-outlined text-[22px] transition-transform duration-300">location_city</span>
+                <span class="font-label-sm text-[9px] uppercase tracking-wider font-semibold mt-0.5">Cities</span>
+            </button>
+            <button class="nav-btn flex flex-col items-center justify-center flex-grow py-1 text-on-surface/75 hover:text-on-surface transition-all duration-200 z-10" data-screen="chat" aria-label="AI Weather Chat">
+                <span class="material-symbols-outlined text-[22px] transition-transform duration-300" style="font-variation-settings: 'FILL' 0;">smart_toy</span>
+                <span class="font-label-sm text-[9px] uppercase tracking-wider font-semibold mt-0.5">AI Chat</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <!-- Linked Core Javascript Code -->
+    <script src="script.js"></script>
+</body>
+</html>
